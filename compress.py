@@ -2,9 +2,11 @@ import os
 
 import torch
 from torch import nn
+from torch.ao import quantization
 from torch.utils.data import DataLoader
 
-from utils import build_calibration_dataset, build_quantizable_resnet
+from models import build_quantizable_resnet
+from utils import build_calibration_dataset
 
 generator = torch.Generator().manual_seed(42)
 
@@ -22,7 +24,10 @@ def compress_model(
     model = build_quantizable_resnet(model_name, backend)
 
     if os.path.exists(model_path):
-        torch.ao.quantization.convert(model, inplace=True)
+        with torch.inference_mode():
+            X = torch.randn((4, 3, 224, 224))
+            _ = model(X)
+        quantization.convert(model, inplace=True)
         model.load_state_dict(torch.load(model_path, weights_only=True))
         return model
     else:
@@ -36,7 +41,7 @@ def compress_model(
         with torch.inference_mode():
             for X, label in dataloader:
                 _ = model(X)
-        torch.ao.quantization.convert(model, inplace=True)
+        quantization.convert(model, inplace=True)
         os.makedirs("zoo", exist_ok=True)
         torch.save(model.state_dict(), model_path)
         return model
