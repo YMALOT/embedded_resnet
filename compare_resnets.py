@@ -88,10 +88,12 @@ def main():
                 stats.observed += labels.shape[0]
 
     for stats in [fp32_stats, int8_stats]:
-        print(
-            f"Throughput using {stats.name}: {(stats.observed - iter_warmup * batch_size) / stats.elapsed} fps \n"
-        )
-        print(f"Accuracy using {stats.name}: {stats.correct / stats.observed}")
+        print(f"Throughput using {stats.name}: {
+                round((stats.observed - iter_warmup * batch_size) / stats.elapsed, 2)
+            } fps \n")
+        print(f"Accuracy using {stats.name}: {
+            round(float(stats.correct / stats.observed) * 100, 2)
+        } %")
 
 
 if __name__ == "__main__":

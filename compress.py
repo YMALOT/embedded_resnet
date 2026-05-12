@@ -8,8 +8,6 @@ from torch.utils.data import DataLoader
 from models import build_quantizable_resnet
 from utils import build_calibration_dataset
 
-generator = torch.Generator().manual_seed(42)
-
 
 def compress_model(
     model_name: str = "resnet18",
@@ -36,7 +34,7 @@ def compress_model(
             calibration_dataset, root, transform, n_images_per_class
         )
         dataloader = DataLoader(
-            dataset, batch_size=batch_size, shuffle=True, generator=generator
+            dataset, batch_size=batch_size, shuffle=False
         )
         with torch.inference_mode():
             for X, label in dataloader:
