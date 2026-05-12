@@ -41,6 +41,7 @@ def _parse_args():
     parser.add_argument("--n_images_per_class", type=int, default=10)
     parser.add_argument("--backend", type=str, default="qnnpack")
     parser.add_argument("--model", type=str, default="resnet18")
+    parser.add_argument("--iter_warmup", type=int, default=10)
     args = parser.parse_args()
     return args
 
@@ -54,6 +55,7 @@ def main():
     img_size = args.img_size
     batch_size = args.batch_size
     n_img_per_class = args.n_images_per_class
+    iter_warmup = args.iter_warmup
 
     torch.backends.quantized.engine = backend
     model_class = getattr(models, args.model)
@@ -71,18 +73,19 @@ def main():
     dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=False)
 
     with torch.inference_mode():
-        for X, labels in dataloader:
+        for i, (X, labels) in enumerate(dataloader):
             if X.shape[2] != img_size:
                 X = F.resize(X, (img_size, img_size))
             for stats in [fp32_stats, int8_stats]:
                 t0 = time.time()
                 yhat = stats[1](X)
-                stats.elapsed += time.time() - t0
+                if i > iter_warmup:
+                    stats.elapsed += time.time() - t0
                 stats.correct += (yhat.argmax(-1) == labels).sum()
                 stats.observed += labels.shape[0]
 
     for stats in [fp32_stats, int8_stats]:
-        print(f"Throughput using {stats.name}: {stats.observed / stats.elapsed} fps \n")
+        print(f"Throughput using {stats.name}: {(stats.observed - iter_warmup * batch_size) / stats.elapsed} fps \n")
         print(f"Accuracy using {stats.name}: {stats.correct / stats.observed}")
 
 
