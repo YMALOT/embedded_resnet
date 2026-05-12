@@ -44,7 +44,6 @@ class QuantizableBasicBlock(nn.Module):
         self.relu2 = nn.ReLU(inplace=False)
         self.downsample = downsample
         self.stride = stride
-        self.quantized = False
         self.ff = FloatFunctional()
 
     def forward(self, x: Tensor) -> Tensor:
@@ -65,7 +64,7 @@ class QuantizableBasicBlock(nn.Module):
 
         return out
 
-    def _fuse_modules(self):
+    def fuse_modules_(self):
         modules_to_fuse = [["conv1", "bn1", "relu1"], ["conv2", "bn2"]]
         fuse_modules(self, modules_to_fuse, inplace=True)
         if self.downsample is not None:
@@ -112,7 +111,6 @@ class QuantizableBottleneck(nn.Module):
         self.downsample = downsample
         self.stride = stride
         self.ff = FloatFunctional()
-        self.quantized = False
 
     def forward(self, x: Tensor) -> Tensor:
         identity = x
@@ -136,7 +134,7 @@ class QuantizableBottleneck(nn.Module):
 
         return out
 
-    def _fuse_modules(self):
+    def fuse_modules_(self):
         modules_to_fuse = [
             ["conv1", "bn1", "relu1"],
             ["conv2", "bn2", "relu2"],
@@ -149,13 +147,13 @@ class QuantizableBottleneck(nn.Module):
 
 class QuantizableResnet(ResNet):
     def __init__(self, *args, **kwargs):
-        super(QuantizableResnet, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
-    def fuse_all_modules(self):
+    def fuse_all_modules_(self):
         fuse_modules(self, ["conv1", "bn1", "relu"], inplace=True)
         for layer in [self.layer1, self.layer2, self.layer3, self.layer4]:
             for idx, block in layer._modules.items():
-                block._fuse_modules()
+                block.fuse_modules_()
 
 
 def _quantizable_resnet(
@@ -189,7 +187,7 @@ def quantizable_resnet50(
 
 
 def quantizable_resnet18(
-    *, weights: Optional[ResNet50_Weights] = None, progress: bool = True, **kwargs: Any
+    *, weights: Optional[ResNet18_Weights] = None, progress: bool = True, **kwargs: Any
 ) -> ResNet:
     weights = ResNet18_Weights.verify(weights)
 
