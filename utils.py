@@ -1,10 +1,5 @@
 import platform
 
-from calibration_datasets import (
-    ImageNet100,
-    ImageNetCalibration,
-    generate_imagenet100_subset,
-)
 from torch import nn
 
 
@@ -20,6 +15,12 @@ def build_calibration_dataset(
     transform: nn.Module = None,
     n_images_per_class: int = 10,
 ):
+    from calibration_datasets import (
+        ImageNet100,
+        ImageNetCalibration,
+        generate_imagenet100_subset,
+    )
+
     if calibration_dataset.lower() in ["imagenetsubset", "imagenetcalibration"]:
         dataset = ImageNetCalibration(
             root=root + "/ImageNet_Calibration", transform=transform

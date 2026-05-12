@@ -33,9 +33,7 @@ def compress_model(
         dataset = build_calibration_dataset(
             calibration_dataset, root, transform, n_images_per_class
         )
-        dataloader = DataLoader(
-            dataset, batch_size=batch_size, shuffle=False
-        )
+        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=False)
         with torch.inference_mode():
             for X, label in dataloader:
                 _ = model(X)
