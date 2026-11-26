@@ -15,6 +15,10 @@ def get_default_weights(model_name):
         weights = ResNet18_Weights.IMAGENET1K_V1
     elif model_name == "resnet50":
         weights = ResNet50_Weights.IMAGENET1K_V2
+    else:
+        raise ValueError(
+            f"Model {model_name} not implemented. Please restrict to ResNet18 or ResNet50."
+        )
     return weights
 
 
@@ -24,6 +28,10 @@ def get_model_class(model_name):
         model_class = quantizable_resnet18
     elif model_name == "resnet50":
         model_class = quantizable_resnet50
+    else:
+        raise ValueError(
+            f"Model {model_name} not implemented. Please restrict to ResNet18 or ResNet50."
+        )
     return model_class
 
 
